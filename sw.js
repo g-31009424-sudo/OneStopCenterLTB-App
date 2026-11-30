@@ -11,7 +11,10 @@ self.addEventListener('fetch',event=>{
   const request=event.request,url=new URL(request.url);
   // Never intercept or cache Apps Script, Drive, Google login, API calls or posts.
   if(request.method!=='GET'||url.origin!==self.location.origin)return;
-  if(request.mode==='navigate'&&url.pathname.startsWith(new URL(self.registration.scope).pathname)){
+  const scopePath=new URL(self.registration.scope).pathname;
+  const separateLauncher=scopePath+'kokoaktif-ltb';
+  if(url.pathname===separateLauncher||url.pathname.startsWith(separateLauncher+'/'))return;
+  if(request.mode==='navigate'&&url.pathname.startsWith(scopePath)){
     event.respondWith(fetch(request,{cache:'no-cache'}).catch(()=>caches.match(new URL('./index.html',self.registration.scope).href)));return;
   }
   if(!ALLOWED.has(url.href))return;
@@ -20,3 +23,4 @@ self.addEventListener('fetch',event=>{
     return response;
   }).catch(()=>caches.match(request)));
 });
+
